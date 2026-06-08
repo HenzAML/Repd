@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/layout/AppShell'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -9,6 +10,7 @@ import { useGroup } from '../hooks/useGroup'
 import { useProfile } from '../hooks/useProfile'
 
 export default function GroupPage() {
+  const navigate = useNavigate()
   const { profile } = useProfile()
   const { group, members, loading, error, createGroup, joinGroup } = useGroup()
   const [mode, setMode] = useState<'idle' | 'create' | 'join'>('idle')
@@ -20,16 +22,16 @@ export default function GroupPage() {
   async function handleCreate() {
     if (!groupName.trim()) return
     setActionError('')
-    await createGroup(groupName.trim())
-    if (error) setActionError(error)
+    const err = await createGroup(groupName.trim())
+    if (err) setActionError(err)
     else setMode('idle')
   }
 
   async function handleJoin() {
     if (!inviteCode.trim()) return
     setActionError('')
-    await joinGroup(inviteCode.trim())
-    if (error) setActionError(error)
+    const err = await joinGroup(inviteCode.trim())
+    if (err) setActionError(err)
     else setMode('idle')
   }
 
@@ -118,16 +120,20 @@ export default function GroupPage() {
           <p className="text-xs text-zinc-400 uppercase tracking-wide mb-3">Members ({members.length})</p>
           <div className="space-y-2">
             {members.map((m) => (
-              <div key={m.id} className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-sm font-bold text-white">
+              <button
+                key={m.id}
+                onClick={() => navigate(`/profile/${m.user_id}`)}
+                className="w-full flex items-center gap-3 hover:bg-zinc-800 rounded-lg px-1 py-1 -mx-1 transition-colors"
+              >
+                <div className="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-sm font-bold text-white shrink-0">
                   {(m.profile.username ?? '?')[0].toUpperCase()}
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 text-left">
                   <p className="text-sm font-medium text-white">{m.profile.username ?? 'Unknown'}</p>
                   <RankBadge xp={m.profile.xp_total} />
                 </div>
                 <span className="text-xs text-zinc-500 font-mono">{m.profile.xp_total} XP</span>
-              </div>
+              </button>
             ))}
           </div>
         </Card>

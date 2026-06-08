@@ -40,7 +40,7 @@ export default function BodyPage() {
             onClick={() => setShowForm(true)}
             className="w-full py-4 border-2 border-dashed border-zinc-700 rounded-xl text-zinc-400 hover:border-green-500/50 hover:text-green-400 transition-colors text-sm font-medium"
           >
-            + Log today's weight
+            + Log body
           </button>
         ) : (
           <Card>
@@ -63,7 +63,14 @@ export default function BodyPage() {
                   <Card key={log.id}>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-white font-semibold">{log.weight_kg} kg</p>
+                        <div className="flex items-center gap-3">
+                          {log.weight_kg && (
+                            <p className="text-white font-semibold">{log.weight_kg} kg</p>
+                          )}
+                          {log.body_fat_pct && (
+                            <p className="text-orange-400 font-semibold">{log.body_fat_pct}% BF</p>
+                          )}
+                        </div>
                         <p className="text-xs text-zinc-500">{log.logged_date}</p>
                       </div>
                       {diff !== null && (

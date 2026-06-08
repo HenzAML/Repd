@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import type { Exercise, SplitType } from '../../types/database'
 import { today } from '../../types/database'
+import { detectAndSavePRs } from '../../lib/prDetection'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 
@@ -50,6 +51,7 @@ export default function WorkoutForm({ onSuccess }: Props) {
     })
     if (err) { setError(err.message); setSaving(false); return }
     await supabase.rpc('update_streak', { p_user_id: user.id })
+    await detectAndSavePRs(user.id, exercises, today())
     setSaving(false)
     onSuccess()
   }
@@ -115,6 +117,7 @@ export default function WorkoutForm({ onSuccess }: Props) {
                       type="number"
                       value={ex[field]}
                       onChange={(e) => updateExercise(i, field, Number(e.target.value))}
+                      onFocus={(e) => e.target.select()}
                       className="w-full bg-zinc-700 border border-zinc-600 rounded-lg px-2 py-1.5 text-white text-sm focus:outline-none focus:border-green-500"
                     />
                   </div>

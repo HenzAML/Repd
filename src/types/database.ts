@@ -7,6 +7,8 @@ export type MealSource = 'photo' | 'text' | 'manual'
 export type ChallengeStatus = 'active' | 'completed' | 'failed' | 'disputed'
 export type ChallengeFrequency = 'weekly' | 'total'
 export type ChatRole = 'user' | 'assistant'
+export type GoalType = 'weight' | 'body_fat' | 'custom'
+export type GoalStatus = 'active' | 'completed' | 'abandoned'
 
 export interface Exercise {
   name: string
@@ -33,9 +35,13 @@ export interface Database {
           goal: Goal | null
           calories_target: number
           protein_target: number
+          fat_target: number
+          sugar_target: number
           split: string | null
           weekly_workout_goal: number
           weight_kg: number | null
+          height_cm: number | null
+          age: number | null
           xp_total: number
           streak_days: number
           streak_last_date: string | null
@@ -90,6 +96,7 @@ export interface Database {
           protein_g: number
           carbs_g: number
           fat_g: number
+          sugar_g: number
           source: MealSource
           logged_date: string
           created_at: string
@@ -163,6 +170,39 @@ export interface Database {
         Insert: Omit<Database['public']['Tables']['ai_chat_logs']['Row'], 'id' | 'created_at'>
         Update: Partial<Database['public']['Tables']['ai_chat_logs']['Row']>
       }
+      personal_records: {
+        Row: {
+          id: string
+          user_id: string
+          exercise_name: string
+          one_rep_max_kg: number | null
+          heaviest_set_weight_kg: number | null
+          heaviest_set_reps: number | null
+          achieved_date: string
+          is_manual: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: Omit<Database['public']['Tables']['personal_records']['Row'], 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Database['public']['Tables']['personal_records']['Row']>
+      }
+      fitness_goals: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          type: GoalType
+          target_value: number | null
+          current_value: number | null
+          unit: string | null
+          target_date: string | null
+          status: GoalStatus
+          created_at: string
+          updated_at: string
+        }
+        Insert: Omit<Database['public']['Tables']['fitness_goals']['Row'], 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Database['public']['Tables']['fitness_goals']['Row']>
+      }
     }
   }
 }
@@ -177,6 +217,8 @@ export type HabitLog = Database['public']['Tables']['habit_logs']['Row']
 export type Challenge = Database['public']['Tables']['challenges']['Row']
 export type ChallengeWeek = Database['public']['Tables']['challenge_weeks']['Row']
 export type AiChatLog = Database['public']['Tables']['ai_chat_logs']['Row']
+export type PersonalRecord = Database['public']['Tables']['personal_records']['Row']
+export type FitnessGoal = Database['public']['Tables']['fitness_goals']['Row']
 
 export interface RankInfo {
   label: string

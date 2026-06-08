@@ -12,6 +12,8 @@ import BodyPage from './pages/BodyPage'
 import GroupPage from './pages/GroupPage'
 import ChallengePage from './pages/ChallengePage'
 import CoachPage from './pages/CoachPage'
+import ProfilePage from './pages/ProfilePage'
+import FeedbackPage from './pages/FeedbackPage'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -117,6 +119,30 @@ export default function App() {
           element={
             <ProtectedRoute session={session}>
               <CoachPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute session={session}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/:userId"
+          element={
+            <ProtectedRoute session={session}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feedback"
+          element={
+            <ProtectedRoute session={session}>
+              <FeedbackPage />
             </ProtectedRoute>
           }
         />

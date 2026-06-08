@@ -12,8 +12,8 @@ import type { CoachContext } from '../lib/openrouter'
 
 export default function CoachPage() {
   const { profile } = useProfile()
-  const { todayLogs: todayMeals, todayProtein, todayCalories } = useMealLogs()
-  const { logs: workoutLogs } = useWorkoutLogs(startOfWeek(), today())
+  const { todayLogs: todayMeals, todayProtein, todayCalories, todayFat, todaySugar, refetch: refetchMeals } = useMealLogs()
+  const { logs: workoutLogs, refetch: refetchWorkouts } = useWorkoutLogs(startOfWeek(), today())
   const { group } = useGroup()
   const { challenges } = useChallenges(group?.id)
 
@@ -28,15 +28,35 @@ export default function CoachPage() {
       goal: profile.goal ?? 'maintain',
       protein_target: profile.protein_target,
       calories_target: profile.calories_target,
+      fat_target: profile.fat_target ?? 65,
+      sugar_target: profile.sugar_target ?? 50,
       weight_kg: profile.weight_kg,
       weekly_workout_goal: profile.weekly_workout_goal,
       split: profile.split ?? 'not set',
       streak_days: profile.streak_days,
       challenge: activeChallenge?.goal_description ?? null,
-      todayMeals: todayMeals.map((m) => ({ name: m.name })),
+      todayMeals: todayMeals.map((m) => ({
+        id: m.id,
+        name: m.name,
+        meal_type: m.meal_type,
+        calories: m.calories,
+        protein_g: m.protein_g,
+        carbs_g: m.carbs_g,
+        fat_g: m.fat_g,
+      })),
       todayProtein,
       todayCalories,
-      todayWorkout: todayWorkout?.name ?? null,
+      todayFat,
+      todaySugar,
+      todayWorkout: todayWorkout
+        ? {
+            id: todayWorkout.id,
+            name: todayWorkout.name,
+            split_type: todayWorkout.split_type,
+            exercises: todayWorkout.exercises,
+            duration_min: todayWorkout.duration_min,
+          }
+        : null,
       weekWorkouts,
     }
   }, [profile, todayMeals, todayProtein, todayCalories, todayWorkout, weekWorkouts, activeChallenge])
@@ -69,7 +89,10 @@ export default function CoachPage() {
         </Card>
 
         <Card className="flex flex-col">
-          <ChatWindow coachContext={coachContext} />
+          <ChatWindow
+          coachContext={coachContext}
+          onDataChange={() => { refetchMeals(); refetchWorkouts() }}
+        />
         </Card>
       </div>
     </AppShell>

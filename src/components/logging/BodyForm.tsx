@@ -20,7 +20,7 @@ export default function BodyForm({ onSuccess }: Props) {
   const [error, setError] = useState('')
 
   async function handleSubmit() {
-    if (!weightKg) { setError('Enter your weight'); return }
+    if (!weightKg && !bodyFatPct) { setError('Enter at least weight or body fat %'); return }
     setSaving(true)
     setError('')
     const { data: { user } } = await supabase.auth.getUser()
@@ -35,15 +35,16 @@ export default function BodyForm({ onSuccess }: Props) {
 
     const { error: err } = await supabase.from('body_logs').insert({
       user_id: user.id,
-      weight_kg: Number(weightKg),
+      weight_kg: weightKg ? Number(weightKg) : null,
       body_fat_pct: bodyFatPct ? Number(bodyFatPct) : null,
       measurements: Object.keys(measurements ?? {}).length > 0 ? measurements : null,
       logged_date: today(),
     })
     if (err) { setError(err.message); setSaving(false); return }
 
-    await supabase.auth.updateUser({})
-    await supabase.from('profiles').update({ weight_kg: Number(weightKg) }).eq('id', user.id)
+    if (weightKg) {
+      await supabase.from('profiles').update({ weight_kg: Number(weightKg) }).eq('id', user.id)
+    }
     await supabase.rpc('update_streak', { p_user_id: user.id })
     setSaving(false)
     onSuccess()

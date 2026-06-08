@@ -7,7 +7,12 @@ export default function AuthPage() {
     <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-4xl font-black text-green-400 tracking-tight">Repd</h1>
+          <div className="flex items-center justify-center gap-2">
+            <h1 className="text-4xl font-black text-green-400 tracking-tight">Repd</h1>
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 uppercase tracking-wide self-end mb-1">
+              Alpha
+            </span>
+          </div>
           <p className="text-zinc-400 mt-1 text-sm">Train. Track. Win.</p>
         </div>
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6">

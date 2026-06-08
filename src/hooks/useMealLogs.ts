@@ -27,6 +27,8 @@ export function useMealLogs(dateFrom?: string, dateTo?: string) {
   const todayLogs = logs.filter((l) => l.logged_date === today())
   const todayProtein = todayLogs.reduce((sum, l) => sum + (l.protein_g ?? 0), 0)
   const todayCalories = todayLogs.reduce((sum, l) => sum + (l.calories ?? 0), 0)
+  const todayFat = todayLogs.reduce((sum, l) => sum + (l.fat_g ?? 0), 0)
+  const todaySugar = todayLogs.reduce((sum, l) => sum + (l.sugar_g ?? 0), 0)
 
-  return { logs, todayLogs, todayProtein, todayCalories, loading, refetch: fetch }
+  return { logs, todayLogs, todayProtein, todayCalories, todayFat, todaySugar, loading, refetch: fetch }
 }
